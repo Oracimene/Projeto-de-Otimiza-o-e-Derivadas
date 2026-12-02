@@ -1,0 +1,10 @@
+# API
+fastapi>=0.110          # framework da API (inclui o Pydantic para validar as entradas)
+uvicorn>=0.29           # servidor que executa o FastAPI
+# Matemática
+sympy>=1.12             # derivadas, ponto crítico e sensibilidade do modelo
+# Banco de dados
+sqlalchemy>=2.0         # acesso ao SQLite sem SQL manual
+# Testes
+pytest>=8.0
+httpx>=0.27             # exigido pelo TestClient do FastAPI
