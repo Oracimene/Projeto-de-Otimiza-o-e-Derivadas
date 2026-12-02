@@ -39,10 +39,10 @@ No Windows, use a distribuição oficial do CPython. O Python 3.14 instalado pel
 
 ## Instalação e execução
 
-**1. Back end.** Em um terminal:
+**1. Back end.** A partir da raiz do repositório:
 
 ```
-cd backend
+cd projeto\backend
 py -3.12 -m venv .venv
 .venv\Scripts\Activate.ps1     # PowerShell; no macOS/Linux: source .venv/bin/activate
 python -m pip install -r requirements.txt
@@ -51,12 +51,12 @@ python -m uvicorn api:app --reload
 
 Se `py -3.12` não encontrar o interpretador, instale o CPython 3.12 oficial e repita o comando. Neste diretório, o ambiente `.venv` já está configurado com CPython 3.12.14; no PowerShell, ele pode ser usado sem ativação com `\.venv\Scripts\python.exe -m uvicorn api:app --reload`.
 
-A API fica em http://localhost:8000 e a documentação interativa em http://localhost:8000/docs. Na primeira requisição, a tabela é criada e o SQLite salva os dados em `backend/analises.db`.
+A API fica em http://localhost:8000 e a documentação interativa em http://localhost:8000/docs. Na primeira requisição, a tabela é criada e o SQLite salva os dados em `projeto/backend/analises.db`.
 
-**2. Front end.** Em outro terminal:
+**2. Front end.** Em outro terminal, também a partir da raiz do repositório:
 
 ```
-cd frontend
+cd projeto\frontend
 npm install
 npm run dev
 ```
@@ -112,7 +112,7 @@ Os campos omitidos assumem os valores padrão.
 
 ## Banco de dados
 
-O sistema usa SQLite local, sem servidor de banco ou Docker. O arquivo `backend/analises.db` é criado automaticamente quando a API recebe a primeira requisição e mantém as análises entre reinicializações. Para começar com um histórico vazio, pare a API e remova esse arquivo.
+O sistema usa SQLite local, sem servidor de banco ou Docker. O arquivo `projeto/backend/analises.db` é criado automaticamente quando a API recebe a primeira requisição e mantém as análises entre reinicializações. Para preservar o histórico, mantenha esse arquivo no local.
 
 Opcionalmente, a variável `DATABASE_URL` pode apontar para outro arquivo SQLite. O valor padrão é `sqlite:///./analises.db`, relativo à pasta de onde o comando `uvicorn` é executado.
 
@@ -125,7 +125,7 @@ O banco contém `analises` e `referencias_mercado`:
 | `entradas` | JSON | Os parâmetros digitados |
 | `resultado` | JSON | Tudo o que o modelo devolveu, incluindo as curvas dos gráficos |
 
-A tabela `referencias_mercado` guarda cada referência em JSON junto com sua proveniência. Na primeira requisição que usa uma sessão, os registros de `backend/dados/referencias_mercado.json` são inseridos sem duplicação. A inicialização é aditiva e preserva as análises já salvas.
+A tabela `referencias_mercado` guarda cada referência em JSON junto com sua proveniência. Na primeira requisição, os registros de projeto/backend/dados/referencias_mercado.json são inseridos ou sincronizados por identificador. A sincronização preserva as análises já salvas.
 
 ## Comparação com jogos e estimativas
 
@@ -133,7 +133,7 @@ A aba **Comparação** confronta a receita bruta vitalícia mínima do cenário 
 
 Os valores em USD e EUR são convertidos com a PTAX de venda de 30/11/2026 para uma comparação visual em reais. Essa conversão é uma referência comum, não o câmbio histórico de cada venda. Os períodos e plataformas das fontes diferem; os percentuais não representam previsão nem comparação controlada.
 
-Os arquivos de demonstração estão em `backend/dados/referencias_mercado.csv` e `backend/dados/referencias_mercado.json`. Também podem ser baixados pela própria aba. A tabela do SQLite é alimentada pelo JSON na inicialização; o CSV serve para apresentar, inspecionar e reutilizar a base fora do sistema. Se o frontend encontrar uma API antiga ou indisponível, carrega a cópia demonstrativa em `frontend/public` e avisa que a comparação está em modo estático. Reinicie o back end atualizado para usar a base SQLite. A estimativa de vendas na Steam vem de serviços independentes que usam sinais públicos, como avaliações; não é dado oficial publicado pela Valve.
+Os arquivos de demonstração estão em `projeto/backend/dados/referencias_mercado.csv` e `projeto/backend/dados/referencias_mercado.json`. Também podem ser baixados pela própria aba. A tabela do SQLite é alimentada pelo JSON na inicialização; o CSV serve para apresentar, inspecionar e reutilizar a base fora do sistema. Se o frontend encontrar uma API antiga ou indisponível, carrega a cópia demonstrativa em `projeto/frontend/public` e avisa que a comparação está em modo estático. Reinicie o back end atualizado para usar a base SQLite. A estimativa de vendas na Steam vem de serviços independentes que usam sinais públicos, como avaliações; não é dado oficial publicado pela Valve.
 
 ## Importar e exportar dados
 
@@ -158,7 +158,7 @@ n_devs,beta,prazo
 O `modelo_matematico.py` tem um terminal próprio para testar a função:
 
 ```
-cd backend
+cd projeto\backend
 python modelo_matematico.py
 ```
 
@@ -173,15 +173,15 @@ print(m.g2)                       # segunda derivada
 print(m.verificar_identidades())  # g' = N/(1-e^(-βT))², N' > 0, N(0) < 0
 ```
 
-Os 7 cenários de referência (persona base, equipes de 5 e 10 devs, jogo ambicioso, custo pós-lançamento e os dois casos de fronteira) estão em `backend/tests/test_api.py`, com os valores esperados.
+Os 7 cenários de referência (persona base, equipes de 5 e 10 devs, jogo ambicioso, custo pós-lançamento e os dois casos de fronteira) estão em `projeto/backend/tests/test_api.py`, com os valores esperados.
 
 ## Testes
 
 ```
-cd backend
+cd projeto\backend
 python -m pytest            # API e modelo, com SQLite em memória
 
-cd frontend
+cd projeto\frontend
 npm test                    # validação e formulário
 ```
 
@@ -198,6 +198,13 @@ npm test                    # validação e formulário
 - A comparação de mercado é educacional e usa um conjunto inicial pequeno, com períodos e escopos diferentes; não é amostra representativa.
 - O parâmetro β (velocidade de saturação da qualidade) não tem fonte pública direta e deve ser analisado por sensibilidade.
 
+## Materiais finais
+
+- [Relatório técnico PDF](projeto/entrega/relatorio_tecnico.pdf) — 7 páginas.
+- [Apresentação navegável](projeto/entrega/apresentacao.html) — 14 slides; use as setas para navegar, N para notas de fala e F para tela cheia.
+- [Notebook SymPy reproduzível](projeto/entrega/notebook_modelagem_validacao.ipynb) — derivadas, convexidade, Lambert W e cenários para equipes de 3, 5 e 10 pessoas.
+- Para regenerar os materiais após editar o conteúdo: python projeto/entrega/gerar_materiais.py.
+
 ## Licença
 
-MIT. Veja o arquivo `LICENSE` e troque o nome dos autores.
+MIT. Veja `projeto/LICENSE`; autor: Ícaro Sousa Santos.

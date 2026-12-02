@@ -60,10 +60,13 @@ def criar_tabelas() -> None:
         if arquivo.exists():
             conteudo = json.loads(arquivo.read_text(encoding="utf-8"))
             with Sessao() as sessao:
-                existentes = set(sessao.scalars(select(ReferenciaMercado.id)))
                 for registro in conteudo["dados"]:
-                    if registro["id"] not in existentes:
+                    existente = sessao.get(ReferenciaMercado, registro["id"])
+                    if existente is None:
                         sessao.add(ReferenciaMercado(id=registro["id"], dados=registro))
+                    elif existente.dados != registro:
+                        # Atualiza somente a base de referência; análises antigas são preservadas.
+                        existente.dados = registro
                 sessao.commit()
         _tabelas_criadas = True
 
