@@ -1,0 +1,1 @@
+# Projeto-de-Otimiza-o-e-Derivadas
